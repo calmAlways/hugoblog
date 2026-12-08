@@ -1,0 +1,20 @@
+[[main]]
+  name = '主页'
+  pageRef = '/'
+  weight = 10
+
+[[main]]
+  name = '归档'
+  pageRef = 'posts'
+  weight = 20
+
+[[main]]
+  name = '关于'
+  pageRef = 'about'
+  weight = 30
+
+[[main]]
+  identifier = 'search'
+  weight = 99
+  [main.params]
+    action = 'search'

@@ -1,0 +1,26 @@
+a[href*="/tags/"],
+a[href*="/categories/"] {
+  color: rgb(var(--color-neutral-700));
+  border-color: rgba(var(--color-accent), 0.72);
+  background-color: rgba(var(--color-accent), 0.10);
+}
+
+a[href*="/tags/"]:hover,
+a[href*="/categories/"]:hover {
+  color: rgb(var(--color-neutral-900));
+  border-color: rgb(var(--color-accent));
+  background-color: rgba(var(--color-accent), 0.18);
+}
+
+.dark a[href*="/tags/"],
+.dark a[href*="/categories/"] {
+  color: rgb(var(--color-neutral));
+  border-color: rgba(var(--color-accent), 0.72);
+}
+
+.dark a[href*="/tags/"]:hover,
+.dark a[href*="/categories/"]:hover {
+  color: rgb(var(--color-neutral));
+  border-color: rgb(var(--color-accent));
+  background-color: rgba(var(--color-accent), 0.18);
+}
