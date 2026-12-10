@@ -1,5 +1,12 @@
-name = 'my-blog'
+name = 'hugoblog'
 pages_build_output_dir = 'public'
+compatibility_date = '2026-12-10'
 
 [vars]
 HUGO_VERSION = '0.171.1'
+
+[[d1_databases]]
+binding = 'DB'
+database_name = 'my-blog-likes'
+database_id = '471e5385-2b65-494d-a938-4aee75369895'
+migrations_dir = 'migrations'

@@ -4,5 +4,7 @@ resources/_gen/
 node_modules/
 .env
 .env.*
+.dev.vars
+.wrangler/
 .DS_Store
 Thumbs.db

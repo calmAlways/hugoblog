@@ -1,0 +1,3 @@
+# Copy this file to .dev.vars for local development only.
+LIKE_HASH_SECRET=local-only-like-hash-secret-change-before-production
+ALLOW_LOCAL_IP_FALLBACK=true
