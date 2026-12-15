@@ -1,0 +1,13 @@
+{{- /*
+  Build and link one stylesheet with css.Build.
+  Params (dict): src (path under assets/), out (target path). Call with
+  partialCached, keyed on src: every page links the same few stylesheets.
+*/ -}}
+{{- /* Built (and fingerprinted in production) by func/css-asset.html. */}}
+{{- with partialCached "func/css-asset.html" . .src .out }}
+  {{- if hugo.IsDevelopment }}
+<link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{- else }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+  {{- end }}
+{{- end }}

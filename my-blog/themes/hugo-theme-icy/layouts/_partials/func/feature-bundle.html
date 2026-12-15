@@ -1,0 +1,70 @@
+{{- /*
+  Combine feature stylesheets or ES modules into one bundle: a fixed group
+  of the registry (name "g-article": the same file on every page, so it stays
+  cached across navigations) or, on a protected page, the features loaded
+  after unlock (prefix "u": one file per feature set). One request, a shared
+  gzip dictionary and no duplicated JS helper modules.
+
+  Params (dict):
+    kind     "css" | "js"
+    features slice of feature names in registry order
+    name     output name for a fixed bundle, e.g. "g-article"
+    prefix   else the output prefix of a per-set bundle, e.g. "u" (post-unlock)
+
+  Call with partialCached keyed on kind, name or prefix, and joined feature names.
+  Returns the built (and in production, fingerprinted) resource, or false if
+  features is empty.
+*/ -}}
+{{- $out := false }}
+{{- $features := .features | default slice }}
+{{- if gt (len $features) 0 }}
+  {{- $dev := hugo.IsDevelopment }}
+  {{- $kind := .kind }}
+  {{- $prefix := .prefix | default "f" }}
+  {{- $key := delimit $features "," }}
+  {{- $hash := md5 $key | truncate 8 "" }}
+  {{- $base := .name | default (printf "%s.%s" $prefix $hash) }}
+  {{- if eq $kind "css" }}
+    {{- $lines := slice "@layer reset, tokens, base, layout, components, utilities;" }}
+    {{- range $features }}
+      {{- $path := printf "css/features/%s.css" . }}
+      {{- if not (resources.Get $path) }}
+        {{- errorf "icy: stylesheet %q not found in assets/" $path }}
+      {{- end }}
+      {{- $lines = $lines | append (printf `@import "./%s.css";` .) }}
+    {{- end }}
+    {{- $entry := resources.FromString (printf "css/features/_%s-%s.css" $prefix $hash) (delimit $lines "\n") }}
+    {{- $opts := dict
+      "minify" (not $dev)
+      "sourceMap" (cond $dev "linked" "none")
+      "target" (partialCached "func/css-targets.html" "css-targets")
+      "targetPath" (printf "css/%s.css" $base)
+    }}
+    {{- with $entry | css.Build $opts }}
+      {{- $out = . }}
+      {{- if not $dev }}{{ $out = . | fingerprint }}{{ end }}
+    {{- end }}
+  {{- else if eq $kind "js" }}
+    {{- $lines := slice }}
+    {{- range $features }}
+      {{- $path := printf "js/features/%s.js" . }}
+      {{- if not (resources.Get $path) }}
+        {{- errorf "icy: script %q not found in assets/" $path }}
+      {{- end }}
+      {{- $lines = $lines | append (printf `import "./%s.js";` .) }}
+    {{- end }}
+    {{- $entry := resources.FromString (printf "js/features/_%s-%s.js" $prefix $hash) (delimit $lines "\n") }}
+    {{- $opts := dict
+      "format" "esm"
+      "target" "es2022"
+      "minify" (not $dev)
+      "sourceMap" (cond $dev "linked" "none")
+      "targetPath" (printf "js/%s.js" $base)
+    }}
+    {{- with $entry | js.Build $opts }}
+      {{- $out = . }}
+      {{- if not $dev }}{{ $out = . | fingerprint }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $out }}

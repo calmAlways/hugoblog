@@ -1,0 +1,23 @@
+{{- /*
+  A page's one-line summary as plain text: its front matter description, else
+  its Markdown summary with tags stripped and entities decoded (so "&rsquo;"
+  never shows literally once the caller escapes it again), cut to a length.
+  Theme UI markup (<!--ui-->…<!--/ui-->: heading anchors, copy buttons…) is
+  dropped first and whitespace collapsed, so neither "#" nor line breaks reach
+  meta descriptions, Open Graph, JSON-LD, feeds or page lists. A protected
+  page never exposes its text: it gets the generic protected description.
+
+  Params (dict): page, length (default 160). Returns string.
+*/ -}}
+{{- $p := .page }}
+{{- $d := "" }}
+{{- if $p.Params.protected.enabled }}
+  {{- $d = T "protectedDescription" }}
+{{- else }}
+  {{- $d = $p.Description | plainify | htmlUnescape | strings.TrimSpace }}
+  {{- if not $d }}
+    {{- $d = $p.Summary | string | replaceRE `(?s)<!--ui-->.*?<!--/ui-->` "" | plainify | htmlUnescape }}
+  {{- end }}
+  {{- $d = $d | replaceRE `\s+` " " | strings.TrimSpace }}
+{{- end }}
+{{- return ($d | truncate (.length | default 160)) }}

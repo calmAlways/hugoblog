@@ -1,0 +1,210 @@
+/*
+ * Image viewer (native <dialog>, top layer). Always dark so photos read true
+ * in either color scheme.
+ */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: oklch(96% 0 0);
+  color-scheme: dark;
+
+  &[open] {
+    display: grid;
+  }
+
+  &::backdrop {
+    background-color: oklch(12% 0 0 / 0.94);
+  }
+}
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  gap: var(--space-3);
+  block-size: 100dvb;
+  margin: 0;
+  padding: 3.75rem var(--space-4) max(var(--space-5), env(safe-area-inset-bottom));
+}
+
+.viewer-image {
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-s);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  transition: opacity var(--duration-quick) var(--ease-out);
+
+  .viewer[data-state="loading"] & {
+    opacity: 0.35;
+  }
+}
+
+.viewer[data-zoomed] :is(.viewer-image, .viewer-live .live-photo-frame) {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.viewer-error {
+  margin: 0;
+  color: oklch(82% 0 0);
+  font-size: var(--text-sm);
+  text-align: center;
+
+  & a {
+    color: inherit;
+  }
+}
+
+/* A Live Photo fills the stage like .viewer-image: the still's proportions,
+   as large as the stage allows, never above the still's own width. */
+.viewer-live:not([hidden]) {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  container-type: size;
+}
+
+.viewer-live .live-photo-frame {
+  position: relative;
+  overflow: hidden;
+  inline-size: min(100cqi, 100cqb * var(--ratio, 1.5), var(--natural-width, 100cqi));
+  aspect-ratio: var(--ratio, 1.5);
+  border-radius: var(--radius-s);
+  touch-action: pan-y pinch-zoom;
+}
+
+.viewer-live .live-photo-still,
+.viewer-live .live-photo-still img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.viewer-live .live-photo-still img {
+  object-fit: cover;
+}
+
+.viewer-caption {
+  max-inline-size: 40rem;
+  color: oklch(82% 0 0);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  text-align: center;
+}
+
+.viewer-counter {
+  position: fixed;
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-5);
+  margin: 0;
+  color: oklch(78% 0 0);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 2.75rem;
+}
+
+.viewer-button {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: oklch(100% 0 0 / 0.1);
+  color: inherit;
+  transition: background-color var(--duration-quick) var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: oklch(100% 0 0 / 0.2);
+    }
+  }
+
+  &:focus-visible {
+    outline-color: oklch(96% 0 0);
+  }
+
+  & .icon {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+}
+
+/* The close button's form takes no box of its own. */
+.viewer-close-form {
+  display: contents;
+}
+
+.viewer-close {
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+}
+
+.viewer-prev,
+.viewer-next {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.viewer-prev { inset-inline-start: var(--space-4); }
+.viewer-next { inset-inline-end: var(--space-4); }
+
+/* Touch screens swipe; hide the side arrows when there is no fine pointer. */
+@media (pointer: coarse) {
+  .viewer-prev,
+  .viewer-next {
+    display: none;
+  }
+}
+
+.viewer[data-single] :is(.viewer-prev, .viewer-next, .viewer-counter) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer,
+  .viewer::backdrop {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      display var(--duration-base) allow-discrete,
+      overlay var(--duration-base) allow-discrete;
+    transition-behavior: allow-discrete;
+    opacity: 0;
+  }
+
+  .viewer[open],
+  .viewer[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Fine pointers get side arrows; keep them clear of the photo. */
+@media (pointer: fine) {
+  .viewer:not([data-single]) .viewer-stage {
+    padding-inline: 4.5rem;
+  }
+}

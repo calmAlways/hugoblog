@@ -1,0 +1,26 @@
+{{- /*
+  Build one stylesheet with css.Build; production output is fingerprinted
+  (its .Data.Integrity is the Subresource Integrity hash).
+  Shared by head/stylesheet.html (linked stylesheets) and the comments
+  partial (a stylesheet loaded on demand). Call with partialCached, keyed on
+  src and out.
+  Params (dict): src (path under assets/), out (target path).
+  Returns the resource.
+*/ -}}
+{{- $dev := hugo.IsDevelopment }}
+{{- $css := false }}
+{{- with resources.Get .src }}
+  {{- $opts := dict
+    "minify" (not $dev)
+    "sourceMap" (cond $dev "linked" "none")
+    "target" (partialCached "func/css-targets.html" "css-targets")
+    "targetPath" $.out
+  }}
+  {{- with . | css.Build $opts }}
+    {{- $css = . }}
+    {{- if not $dev }}{{ $css = . | fingerprint }}{{ end }}
+  {{- end }}
+{{- else }}
+  {{- errorf "icy: stylesheet %q not found in assets/" .src }}
+{{- end }}
+{{- return $css }}

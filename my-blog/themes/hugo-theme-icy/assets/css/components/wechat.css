@@ -1,0 +1,754 @@
+/*
+ * WeChat Official Account export (local preview only; layouts/_partials/wechat.html).
+ *
+ * Two parts:
+ *   1. The article restyled for WeChat. wechat-convert.js lays a copy of the
+ *      article out in .wechat-stage and writes every computed style inline,
+ *      so the rules under .prose[data-wechat] are the WeChat look: change
+ *      them (or override them in a site's own CSS) to change what is copied.
+ *      WeChat keeps no pseudo-elements, positioning, gradients or shadows;
+ *      whatever the theme draws with those is redrawn here with borders and
+ *      plain backgrounds. The wx-* elements are written by the converter.
+ *      WeChat's rules for editor content also apply: no line-height below
+ *      the font size, no width set in px outside a scrolling box, and no
+ *      font-family (the converter never copies one).
+ *   2. The panel itself.
+ */
+
+/* ---- 1. The article, as WeChat keeps it ---- */
+
+/* Off screen, in the light scheme: WeChat articles are written for a white
+   ground and its own dark mode recolors them. 343px is WeChat's text column
+   on a phone. */
+.wechat-stage {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -9999px;
+  inline-size: 343px;
+  color: var(--color-text);
+  color-scheme: light;
+  font-family: var(--font-sans);
+  pointer-events: none;
+}
+
+.prose[data-wechat] {
+  /* WeChat's own text is 17px; 16px keeps the theme's proportions on a phone. */
+  font-size: 1rem;
+  line-height: 1.8;
+
+  & h2 { font-size: 1.3em; }
+  & h3 { font-size: 1.125em; }
+  & :is(h4, h5, h6) { font-size: 1em; }
+
+  /* Tight, but never below the font size: WeChat reads that as overlapping lines. */
+  & sup {
+    line-height: 1;
+  }
+
+  /* Links work only inside WeChat: the others are text with a number. */
+  & .wx-link,
+  & .footnote-ref {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  & .wx-ref {
+    margin-inline-start: 0.1em;
+    color: var(--color-accent);
+  }
+
+  /* The highlighter pen as one flat stroke. */
+  & mark {
+    margin-inline: 0;
+    padding: 0.05em 0.2em;
+    border-radius: 0.2em;
+    background: none;
+    background-color: oklch(90% 0.13 95 / 0.7);
+  }
+
+  /* A border instead of the rounded bar. */
+  & > blockquote,
+  & > .quote blockquote {
+    padding-inline-start: 1em;
+    border-inline-start: 3px solid var(--color-rule);
+
+    &::before {
+      content: none;
+    }
+  }
+
+  & hr {
+    margin-block: 2.5em;
+  }
+
+  /* ---- Task lists ---- */
+  & .wx-task-item {
+    list-style: none;
+  }
+
+  /* A border around a small tick, plain inline with no size of its own: the
+     editor is known to keep these styles as written. The margins hang it in
+     the list's indent. */
+  & .wx-task {
+    margin-inline: -2.2em 0.7em;
+    padding-inline: 0.2em;
+    border: 1.5px solid color-mix(in oklch, var(--color-text-muted) 70%, transparent);
+    border-radius: 0.33em;
+    color: var(--color-text-muted);
+    font-size: 0.625em;
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+    vertical-align: 0.25em;
+
+    &[data-checked] {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+  }
+
+  /* ---- Code ---- */
+  & .wx-code-label {
+    padding: 0.55em 1.25em;
+    border-block-end: var(--rule);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+  }
+
+  & .highlight pre,
+  & .code-block > pre {
+    font-size: 0.8125em;
+  }
+
+  & pre > code {
+    display: block;
+    font-size: inherit;
+  }
+
+  /* Line numbers as plain inline text, like the task box; the converter
+     pads them to one width. */
+  & :is(.ln, .lnt) {
+    display: inline;
+    text-align: inherit;
+  }
+
+  /* One surface per block: translucent surfaces would add up. */
+  & .code-block .highlight {
+    background-color: transparent;
+  }
+
+  /* ---- Files to upload ---- */
+  & .wx-placeholder {
+    padding: 0.9em 1em;
+    border: 1px dashed var(--color-text-faint);
+    border-radius: var(--radius-m);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    text-align: center;
+  }
+
+  & > .wx-placeholder {
+    margin-block: 1.25em;
+  }
+
+  & .wx-placeholder-name {
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+    word-break: break-all;
+  }
+
+  & .wx-placeholder-detail {
+    display: block;
+    margin-block-start: 0.2em;
+  }
+
+  & .wx-inline-upload {
+    color: var(--color-text-muted);
+    font-size: 0.875em;
+  }
+
+  /* A playlist is its label and one line per track, without the card. */
+  & .playlist {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  & .playlist-label {
+    padding: 0;
+  }
+
+  & .playlist-list > li {
+    margin-block-start: 0.5em;
+    border: 0;
+  }
+
+  /* A gallery is one image under another. */
+  & .gallery-grid {
+    display: block;
+
+    &::after {
+      content: none;
+    }
+  }
+
+  & .gallery-item + .gallery-item {
+    margin-block-start: 0.5em;
+  }
+
+  /* ---- Tabs and details, opened up ---- */
+  /* :not([hidden]) outweighs the theme's slimmer padding around a lone code block. */
+  & .tabs .tabs-panel:not([hidden]) {
+    padding: var(--space-4);
+
+    & + .tabs-panel {
+      border-block-start: var(--rule);
+    }
+  }
+
+  & .tabs-panel-title {
+    display: block;
+    color: var(--color-heading);
+    font-weight: var(--weight-medium);
+  }
+
+  /* Every block is open here: the plain hairline, not the "open" one. */
+  & .details {
+    border-color: var(--color-rule);
+  }
+
+  & .details-summary {
+    display: block;
+    padding-inline: var(--space-4);
+  }
+
+  & .details-content {
+    padding-inline: var(--space-4);
+  }
+
+  /* ---- Repository cards ---- */
+  & .repo-grid {
+    display: block;
+
+    & > * + * {
+      margin-block-start: var(--space-3);
+    }
+  }
+
+  & .repo-card {
+    display: block;
+
+    & > * {
+      display: block;
+    }
+
+    & > * + * {
+      margin-block-start: var(--space-1);
+    }
+  }
+
+  & .repo-name {
+    overflow: visible;
+    white-space: normal;
+  }
+
+  /* ---- Keys and readings ---- */
+  & kbd.kbd {
+    display: inline;
+  }
+
+  /* Each key is plain inline too, like the task box. */
+  & kbd.kbd > kbd {
+    display: inline;
+    box-shadow: none;
+  }
+
+  & .kbd-plus {
+    margin-inline: 0.2em;
+  }
+
+  & .wx-ruby-reading {
+    color: var(--color-text-muted);
+    font-size: 0.8em;
+  }
+
+  /* ---- Footnotes and references ---- */
+  & .footnotes {
+    margin-block-start: 2.5em;
+    padding-block-start: 0;
+
+    &::before {
+      content: none;
+    }
+
+    /* The short rule above the notes, as a real line. */
+    & hr {
+      display: block;
+      inline-size: 3rem;
+      margin: 0 0 1.25em;
+      border-color: var(--color-text-faint);
+    }
+  }
+
+  & .wx-references {
+    margin-block-start: 2.5em;
+    padding-block-start: 1.25em;
+    border-block-start: var(--rule);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  & .footnotes + .wx-references {
+    margin-block-start: 1.5em;
+  }
+
+  & .wx-references-title {
+    color: var(--color-heading);
+    font-weight: var(--weight-strong);
+  }
+
+  & .wx-reference {
+    margin-block-start: 0.5em;
+  }
+
+  & .wx-reference-index {
+    color: var(--color-accent);
+  }
+
+  /* The link's text, a shade stronger than its address. */
+  & .wx-reference-title {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
+  }
+
+  & .wx-reference-url {
+    color: var(--color-text-faint);
+    word-break: break-all;
+  }
+}
+
+/* ---- 2. The panel ---- */
+
+.wechat {
+  --wechat-ground: #fff;
+
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+
+  &[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* The panel takes the focus when it opens: it fills the window, so a ring
+     around it says nothing. */
+  &:focus-visible {
+    outline: none;
+  }
+
+  &[data-scheme="dark"] {
+    --wechat-ground: #191919;
+  }
+}
+
+html:has(.wechat[open]) {
+  overflow: hidden;
+}
+
+.wechat-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 3.75rem;
+  padding-inline: var(--space-5) var(--space-3);
+  border-block-end: var(--rule);
+  background-color: var(--color-bg);
+}
+
+.wechat-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-end: auto;
+  font-size: var(--text-base);
+  white-space: nowrap;
+
+  & .icon {
+    color: var(--color-text-muted);
+  }
+}
+
+/* A switch: the pressed choice is a raised chip. */
+.wechat-switch {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+
+  & button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 2.125rem;
+    padding-inline: 0.875rem;
+    border: 0;
+    white-space: nowrap;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    transition:
+      color var(--duration-quick) var(--ease-out),
+      background-color var(--duration-quick) var(--ease-out);
+
+    & .icon {
+      inline-size: 1.05rem;
+      block-size: 1.05rem;
+    }
+
+    &[aria-pressed="true"] {
+      background-color: var(--color-bg);
+      box-shadow: 0 1px 2px light-dark(oklch(20% 0 0 / 0.12), oklch(0% 0 0 / 0.4));
+      color: var(--color-heading);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-heading);
+      }
+    }
+  }
+}
+
+.wechat-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: var(--ui-control-size);
+  padding-inline: var(--space-4) 1.125rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition: background-color var(--duration-quick) var(--ease-out);
+
+  & .icon {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
+
+  & .wechat-copy-done {
+    display: none;
+  }
+
+  /* The three labels in one cell: only the first shows. */
+  & .wechat-copy-label {
+    display: inline-grid;
+    justify-items: center;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    & > [aria-hidden] {
+      visibility: hidden;
+    }
+  }
+
+  &[data-state="copied"] {
+    & .wechat-copy-idle { display: none; }
+    & .wechat-copy-done { display: inline-block; }
+  }
+
+  &[data-state="failed"] {
+    background-color: var(--color-danger);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: color-mix(in oklch, var(--color-accent) 88%, var(--color-heading));
+    }
+  }
+}
+
+.wechat-close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--ui-control-size);
+  block-size: var(--ui-control-size);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-surface);
+      color: var(--color-heading);
+    }
+  }
+}
+
+.wechat-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  min-block-size: 0;
+}
+
+/* wechat.js shows the sheet smaller when the window is narrower than the
+   screen it stands for, so the preview never needs to scroll sideways. */
+.wechat-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  overflow: hidden;
+}
+
+/* WeChat's text column on the screen being shown. */
+.wechat-width {
+  flex: none;
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* A sheet as wide as the screen shown (set by wechat.js), on WeChat's own
+   ground, white or #191919. */
+.wechat-device {
+  box-sizing: content-box;
+  flex: 1 1 auto;
+  inline-size: 375px;
+  min-block-size: 20rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: var(--rule);
+  border-radius: var(--radius-l);
+  background-color: var(--wechat-ground);
+  box-shadow: var(--shadow-float);
+}
+
+.wechat-frame {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+.wechat-side {
+  min-block-size: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  border-inline-start: var(--rule);
+  background-color: var(--color-bg);
+}
+
+.wechat-section + .wechat-section {
+  margin-block-start: var(--space-6);
+}
+
+.wechat-heading {
+  font-size: var(--text-sm);
+}
+
+.wechat-hint {
+  margin-block-start: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.wechat-uploads,
+.wechat-notes {
+  margin-block-start: var(--space-3);
+}
+
+.wechat-upload {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+
+  & + & {
+    border-block-start: var(--rule);
+  }
+}
+
+/* The thumbnail sits on WeChat's ground, so a diagram shows as it will read
+   in the mode being previewed. */
+.wechat-upload-thumb {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  overflow: hidden;
+  border: var(--rule);
+  border-radius: var(--radius-m);
+  background-color: var(--color-surface);
+  color: var(--color-text-faint);
+
+  & img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .wechat-upload[data-kind="diagram"] & {
+    background-color: var(--wechat-ground);
+
+    & img {
+      object-fit: contain;
+    }
+  }
+}
+
+.wechat-upload-text {
+  display: grid;
+  gap: 0.1rem;
+  min-inline-size: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.wechat-upload-kind,
+.wechat-upload-state {
+  color: var(--color-text-muted);
+}
+
+.wechat-upload-name {
+  overflow: hidden;
+  color: var(--color-heading);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wechat-upload[data-failed] .wechat-upload-state {
+  color: var(--color-danger);
+}
+
+.wechat-upload-get {
+  padding: 0.3rem 0.75rem;
+  border: var(--rule);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-accent-line);
+      background-color: var(--color-accent-soft);
+      color: var(--color-accent);
+    }
+  }
+}
+
+.wechat-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+
+  & + & {
+    border-block-start: var(--rule);
+  }
+}
+
+.wechat-note-count {
+  color: var(--color-heading);
+  font-weight: var(--weight-medium);
+}
+
+/* Narrow windows: the preview, then the lists, in one scrolling column. */
+@media (max-width: 52rem) {
+  .wechat-bar {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-4) var(--space-2);
+  }
+
+  /* Two short rows on a phone: the title and the button drop their icons. */
+  .wechat-title .icon,
+  .wechat-copy .wechat-copy-idle {
+    display: none;
+  }
+
+  .wechat-copy {
+    padding-inline: var(--space-4);
+  }
+
+  .wechat-switch button {
+    padding-inline: var(--space-3);
+  }
+
+  /* The scheme switch keeps its icons; the words stay for screen readers. */
+  .wechat-schemes button {
+    & span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .wechat-body {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .wechat-preview {
+    padding: var(--space-4);
+  }
+
+  /* As tall on screen whatever the sheet's scale (--wechat-zoom, from wechat.js). */
+  .wechat-device {
+    flex: none;
+    block-size: calc(70dvb / var(--wechat-zoom, 1));
+  }
+
+  .wechat-side {
+    overflow-y: visible;
+    border-block-start: var(--rule);
+    border-inline-start: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .wechat-switch button[aria-pressed="true"] {
+    outline: 1px solid Highlight;
+  }
+}

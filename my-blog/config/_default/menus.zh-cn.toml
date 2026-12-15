@@ -5,16 +5,15 @@
 
 [[main]]
   name = '归档'
-  pageRef = 'posts'
+  pageRef = '/posts'
   weight = 20
 
 [[main]]
-  name = '关于'
-  pageRef = 'about'
+  name = '标签'
+  pageRef = '/tags'
   weight = 30
 
 [[main]]
-  identifier = 'search'
-  weight = 99
-  [main.params]
-    action = 'search'
+  name = '关于'
+  pageRef = '/about'
+  weight = 40

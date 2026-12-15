@@ -1,0 +1,14 @@
+{{- /*
+  The page's own Markdown, above its list: the intro of the home page, a
+  section, a term, the friends page, the changelog, the tag index. Registers
+  what the content may need (prose styles; footnotes when it has any).
+  Nothing is written for a page without content.
+
+  Params (dict): page, class (extra class on the wrapper, default "page-intro").
+*/ -}}
+{{- $page := .page }}
+{{- with $page.Content }}
+  {{- partial "assets/use.html" (dict "page" $page "feature" "prose") }}
+  {{- if strings.Contains (. | string) "footnote-ref" }}{{ partial "assets/use.html" (dict "page" $page "feature" "footnotes") }}{{ end }}
+<div class="prose {{ $.class | default "page-intro" }}">{{ . }}</div>
+{{- end }}

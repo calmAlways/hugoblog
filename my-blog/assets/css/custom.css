@@ -1,68 +1,38 @@
-a[href*="/tags/"],
-a[href*="/categories/"] {
-  color: rgb(var(--color-neutral-700));
-  border-color: rgba(var(--color-accent), 0.72);
-  background-color: rgba(var(--color-accent), 0.10);
-}
-
-a[href*="/tags/"]:hover,
-a[href*="/categories/"]:hover {
-  color: rgb(var(--color-neutral-900));
-  border-color: rgb(var(--color-accent));
-  background-color: rgba(var(--color-accent), 0.18);
-}
-
-.dark a[href*="/tags/"],
-.dark a[href*="/categories/"] {
-  color: rgb(var(--color-neutral));
-  border-color: rgba(var(--color-accent), 0.72);
-}
-
-.dark a[href*="/tags/"]:hover,
-.dark a[href*="/categories/"]:hover {
-  color: rgb(var(--color-neutral));
-  border-color: rgb(var(--color-accent));
-  background-color: rgba(var(--color-accent), 0.18);
-}
-
 .article-like {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.5rem 0 1.5rem;
 }
 
 .article-like__button {
   display: inline-flex;
   min-width: 5.5rem;
-  min-height: 2.75rem;
+  min-height: var(--ui-control-size);
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  border: 1px solid rgb(var(--color-neutral-300));
-  border-radius: 0.5rem;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: var(--rule);
+  border-radius: var(--radius-m);
   background: transparent;
-  color: rgb(var(--color-neutral-500));
+  color: var(--color-text-muted);
   font: inherit;
   cursor: pointer;
-  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out);
 }
 
-.article-like__button:hover:not(:disabled) {
-  border-color: rgb(220 38 38 / 45%);
-  color: rgb(220 38 38);
-  background: rgb(220 38 38 / 6%);
-}
-
+.article-like__button:hover:not(:disabled),
 .article-like__button.is-liked {
-  border-color: rgb(220 38 38 / 35%);
-  color: rgb(220 38 38);
-  background: rgb(220 38 38 / 6%);
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 .article-like__button:focus-visible {
-  outline: 2px solid rgb(var(--color-accent));
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -86,34 +56,19 @@ a[href*="/categories/"]:hover {
 }
 
 .article-like__count {
-  min-width: 1ch;
+  min-width: 2ch;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  text-align: center;
 }
 
 .article-like__status {
   min-height: 1.5rem;
-  margin: 0.5rem 0 0;
-  color: rgb(185 28 28);
-  font-size: 0.875rem;
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
   line-height: 1.5;
   text-align: center;
-}
-
-.dark .article-like__button {
-  border-color: rgb(var(--color-neutral-600));
-  color: rgb(var(--color-neutral-400));
-}
-
-.dark .article-like__button:hover:not(:disabled),
-.dark .article-like__button.is-liked {
-  border-color: rgb(248 113 113 / 40%);
-  color: rgb(248 113 113);
-  background: rgb(248 113 113 / 8%);
-}
-
-.dark .article-like__status {
-  color: rgb(248 113 113);
 }
 
 @media (prefers-reduced-motion: reduce) {

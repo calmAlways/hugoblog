@@ -1,0 +1,46 @@
+{{- /*
+  The URL to put in an href for a link written by an author or in the site
+  configuration.
+  - A site path ("/posts/hello/") that is a page resolves to that page in the
+    current language (RelPermalink: language and baseURL path included).
+  - A relative destination ("../other.md", "file.pdf") resolves to a page or a
+    resource of the page; if none matches it is kept as written.
+  - A site path that is no page (a file in static/) gets the baseURL path.
+  - Absolute URLs ("https://…", "mailto:…"), "#fragment" and "//host" links
+    are returned untouched.
+  The query string and fragment are preserved.
+
+  Params (dict): page (page for relative lookups), dest (the link as written),
+  root (bool: a link from the site configuration, whose relative paths are
+  taken from the site root, not from the page).
+  Returns string.
+*/ -}}
+{{- $dest := .dest | string | strings.TrimSpace }}
+{{- if and .root $dest (not (strings.HasPrefix $dest "#")) (not (findRE `^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|/)` $dest)) }}
+  {{- $dest = printf "/%s" $dest }}
+{{- end }}
+{{- $u := urls.Parse $dest }}
+{{- $href := $dest }}
+{{- if and $u.Path (not $u.IsAbs) (not (strings.HasPrefix $u.Path "//")) }}
+  {{- $target := false }}
+  {{- if strings.HasPrefix $u.Path "/" }}
+    {{- $target = site.GetPage (strings.TrimSuffix "/" $u.Path | default "/") }}
+  {{- else }}
+    {{- $path := strings.TrimPrefix "./" $u.Path }}
+    {{- $target = or (.page.GetPage $path) (.page.Resources.Get $path) }}
+  {{- end }}
+  {{- with $target }}
+    {{- $href = .RelPermalink }}
+    {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end }}
+    {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end }}
+  {{- else }}
+    {{- /* A site path that is no page (a file in static/): prefix the
+         baseURL path, so it also works on a site served from a subfolder. */}}
+    {{- if strings.HasPrefix $u.Path "/" }}
+      {{- $href = strings.TrimPrefix "/" $u.Path | relURL }}
+      {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end }}
+      {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $href }}

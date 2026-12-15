@@ -1,57 +1,32 @@
-colorScheme = 'kanagawa'
-defaultAppearance = 'light'
-autoSwitchAppearance = true
+shortName = '赛博日记'
 
-defaultThemeColor = '#F5F6F0'
-
-enableSearch = true
-enableCodeCopy = true
-enableImageLazyLoading = true
-enableImageWebp = true
-fingerprintAlgorithm = 'sha256'
-
-[header]
-  layout = 'basic'
-  showTitle = true
-
-[footer]
-  showCopyright = true
-  showThemeAttribution = true
-  showAppearanceSwitcher = true
-  showScrollToTop = true
-
-[homepage]
-  layout = 'profile'
-  showRecent = true
-  recentLimit = 5
-
-[article]
-  showDate = true
-  showDateUpdated = true
-  showAuthor = true
-  showBreadcrumbs = false
-  showDraftLabel = true
-  showEdit = false
-  editAppendPath = true
-  showHeadingAnchors = true
-  showPagination = true
-  invertPagination = false
-  showReadingTime = true
-  showTableOfContents = false
-  showTaxonomies = true
-  showWordCount = true
-  showComments = false
+[home]
+  intro = true
+  recentCount = 5
 
 [list]
-  showBreadcrumbs = false
-  showSummary = true
-  showTableOfContents = false
-  showTaxonomies = true
   groupByYear = true
-  paginationWidth = 1
+  paginate = false
 
-[sitemap]
-  excludedKinds = ['taxonomy', 'term']
+[search]
+  page = '/search'
+  maxResults = 20
 
-[taxonomy]
-  showTermCount = true
+[style]
+  accent = '#b75133'
+
+[brand]
+  icon = 'brand/icon.png'
+  iconSVG = 'favicon.svg'
+  [brand.themeColor]
+    light = '#ffffff'
+    dark = '#16161d'
+
+[footer]
+  copyright = true
+  since = 2021
+  poweredBy = true
+  [footer.credit]
+    prefix = '托管于'
+    name = 'Cloudflare'
+    url = 'https://pages.cloudflare.com/'

@@ -1,0 +1,11 @@
+{{- /*
+  The page's own address: <link rel="canonical"> and og:url. Page 2 and on of
+  a paginated list are their own canonical pages (func/page-url.html), not
+  page 1. The error page has no address of its own, so none is written.
+  Context: the page.
+*/ -}}
+{{- if ne .Kind "404" }}
+  {{- $url := partial "func/page-url.html" . }}
+<link rel="canonical" href="{{ $url }}">
+<meta property="og:url" content="{{ $url }}">
+{{- end }}

@@ -1,0 +1,24 @@
+{{- /*
+  Parse one icon file once. Call with partialCached, keyed on the icon name
+  (a build embeds the same few icons thousands of times).
+  Params: name (validated by icon.html).
+  Returns dict: svg (the markup, xmlns removed, starting with <svg), width
+  (CSS width: 1em, or the viewBox ratio for wide logos).
+*/ -}}
+{{- $name := . }}
+{{- $svg := "" }}
+{{- $width := "1em" }}
+{{- with resources.Get (printf "icons/%s.svg" $name) }}
+  {{- $svg = .Content | strings.TrimSpace | replaceRE `\s+xmlns="[^"]*"` "" }}
+  {{- if not (hasPrefix $svg "<svg") }}
+    {{- errorf "icon %q: assets/icons/%s.svg must start with <svg" $name $name }}
+  {{- end }}
+  {{- /* Wide logos keep their proportions: width follows the viewBox ratio. */}}
+  {{- with findRESubmatch `viewBox="[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)"` $svg 1 }}
+    {{- $ratio := div (float (index (index . 0) 1)) (float (index (index . 0) 2)) }}
+    {{- if gt (math.Abs (sub $ratio 1)) 0.01 }}{{ $width = printf "%.3gem" $ratio }}{{ end }}
+  {{- end }}
+{{- else }}
+  {{- errorf "icon %q: assets/icons/%s.svg not found in the site or the theme" $name $name }}
+{{- end }}
+{{- return dict "svg" $svg "width" $width }}

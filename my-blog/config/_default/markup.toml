@@ -1,11 +1,20 @@
 [goldmark.renderer]
   unsafe = true
 
+[goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
+  [goldmark.parser.attribute]
+    block = true
+
 [goldmark.extensions.passthrough]
   enable = true
 [goldmark.extensions.passthrough.delimiters]
   block = [['\[', '\]'], ['$$', '$$']]
   inline = [['\(', '\)']]
+
+[goldmark.extensions.cjk]
+  enable = true
+  eastAsianLineBreaks = true
 
 [highlight]
   noClasses = false

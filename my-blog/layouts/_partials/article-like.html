@@ -12,20 +12,7 @@
     title="点赞"
     disabled
   >
-    <svg
-      class="article-like__heart"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-    </svg>
+    {{- partial "icon.html" (dict "name" "heart" "class" "article-like__heart") -}}
     <span class="article-like__count" data-like-count aria-live="polite" aria-atomic="true">&ndash;</span>
   </button>
   <p class="article-like__status" data-like-status role="status"></p>
@@ -33,6 +20,7 @@
 <script
   defer
   type="text/javascript"
-  src="{{ $likeScript.Permalink }}"
+  src="{{ $likeScript.RelPermalink }}"
   integrity="{{ $likeScript.Data.Integrity }}"
+  crossorigin="anonymous"
 ></script>

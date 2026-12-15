@@ -1,0 +1,67 @@
+{{- /*
+  Feature registry: every optional component and the assets it needs.
+
+  A template, partial, shortcode or render hook that outputs a component
+  registers it for the current page:
+
+    {{ partial "assets/use.html" (dict "page" .Page "feature" "toc") }}
+
+  head/assets.html (run deferred, after the whole page has rendered) emits
+  the CSS and JS of each registered feature, in the order listed here, which
+  is also their cascade order inside the `components` layer (a group is
+  emitted where its first member stands).
+
+  Fields:
+    name  feature id
+    css   bool, default true: false when the feature has no
+          assets/css/features/<name>.css
+    js    bool: assets/js/features/<name>.js exists
+    vendor  paths under assets/ of third-party scripts published byte-for-byte
+          (fingerprinted, never re-bundled). They are not linked: the feature
+          module loads them when needed with loadVendor(name) from
+          assets/js/modules/vendor.js
+    needs other features loaded with this one
+    group features that ship together in one fixed bundle (css/g-<group>.css,
+          js/g-<group>.js): a page that uses any member loads the whole group.
+          The bundle is the same file on every page, so it is fetched once and
+          then served from the cache, whatever mix of members a page uses.
+          Group what content brings in on most article pages; keep apart what
+          depends on the site configuration (comments, qrcode), what list
+          pages use too (prose, entries) and what is rare (gallery, youtube…)
+    lazy  bool: a stylesheet that is not linked in <head> and cannot be
+          registered with use.html; the partial that owns it builds it with
+          func/css-asset.html and hands its URL to a script that loads it on
+          demand (comments/ecoku.html)
+*/ -}}
+{{- return slice
+  (dict "name" "entries")
+  (dict "name" "home" "needs" (slice "entries"))
+  (dict "name" "article" "group" "article")
+  (dict "name" "prose")
+  (dict "name" "toc" "js" true "group" "article")
+  (dict "name" "media" "js" true "group" "article")
+  (dict "name" "gallery" "needs" (slice "media"))
+  (dict "name" "livephoto" "js" true "needs" (slice "media"))
+  (dict "name" "viewer" "js" true "group" "article")
+  (dict "name" "controls" "group" "players")
+  (dict "name" "audio" "js" true "needs" (slice "controls") "group" "players")
+  (dict "name" "video" "js" true "needs" (slice "controls") "group" "players")
+  (dict "name" "youtube" "js" true)
+  (dict "name" "details" "group" "article")
+  (dict "name" "tabs" "js" true)
+  (dict "name" "repo")
+  (dict "name" "footnotes" "js" true "group" "article")
+  (dict "name" "pele" "js" true "vendor" (slice "js/vendor/pele.global.js"))
+  (dict "name" "alert" "group" "article")
+  (dict "name" "code" "js" true "group" "article")
+  (dict "name" "pagination")
+  (dict "name" "search" "js" true)
+  (dict "name" "friends" "js" true)
+  (dict "name" "notfound")
+  (dict "name" "changelog" "needs" (slice "entries"))
+  (dict "name" "qrcode" "js" true)
+  (dict "name" "comments" "js" true)
+  (dict "name" "comments-ecoku" "lazy" true)
+  (dict "name" "protected" "js" true)
+  (dict "name" "wechat" "js" true "vendor" (slice "js/vendor/darkmode.min.js"))
+-}}

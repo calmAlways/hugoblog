@@ -1,0 +1,26 @@
+{{- /*
+  Color scheme: the site follows the OS preference by default ("light dark").
+  A stored override is applied before first paint to both the meta (for the
+  browser's own UI) and <html data-color-scheme> (which tokens.css maps to
+  `color-scheme`, so all colors flow through light-dark()). Without JS the
+  site simply follows the OS. (An attribute on <html> rather than a :has()
+  on the meta: :has() does not reliably re-match when the meta in <head>
+  changes.)
+
+  The browser's toolbar color (theme-color, from func/brand.html) follows
+  too: one meta per scheme, each matching the OS preference until an
+  override makes the chosen scheme's meta match always and the other never.
+  Otherwise a reader who pins dark on a light system gets a white toolbar
+  over the dark page.
+
+  The inline script applies a stored override before first paint to avoid a
+  flash of the wrong scheme. It must stay classic (not module/defer) and tiny;
+  the toggle logic itself lives in assets/js/modules/color-scheme.js.
+*/ -}}
+{{- $b := partialCached "func/brand.html" "brand" }}
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="{{ $b.light }}" media="(prefers-color-scheme: light)" data-scheme="light">
+<meta name="theme-color" content="{{ $b.dark }}" media="(prefers-color-scheme: dark)" data-scheme="dark">
+{{- if site.Params.colorScheme.toggle }}
+<script>try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){document.documentElement.dataset.colorScheme=s;document.querySelector('meta[name="color-scheme"]').content=s;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("media",m.dataset.scheme===s?"all":"not all")})}}catch(e){}</script>
+{{- end }}

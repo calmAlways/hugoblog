@@ -1,0 +1,16 @@
+{{- /*
+  Parse an aspect ratio written "16/9" or "16 / 9" (also "1.85/1").
+
+  Params (dict): ratio (string), error (message prefix, e.g. "video shortcode"),
+  position (caller position, for the message).
+  Returns dict: width, height (numbers), value (width / height),
+  css ("16 / 9", as written in a CSS aspect-ratio).
+*/ -}}
+{{- $raw := .ratio | string | strings.TrimSpace }}
+{{- if not (findRE `^\d+(\.\d+)?\s*/\s*\d+(\.\d+)?$` $raw) }}
+  {{- errorf "%s: ratio must look like 16/9, got %q: %s" .error $raw .position }}
+{{- end }}
+{{- $parts := split $raw "/" }}
+{{- $w := float (index $parts 0 | strings.TrimSpace) }}
+{{- $h := float (index $parts 1 | strings.TrimSpace) }}
+{{- return dict "width" $w "height" $h "value" (div $w $h) "css" (replace $raw "/" " / " | replaceRE `\s+` " ") }}

@@ -1,0 +1,78 @@
+{{- /*
+  Ecoku comments. The markup follows the contract of Ecoku's
+  client/ecoku-loader.js (data-ecoku-* hooks); comments.js injects that
+  loader only when the section approaches the viewport, so readers who never
+  scroll to the comments make no request to the comment server. The loader
+  handles timeouts, error messages and retry itself; colors map to the theme's
+  tokens in components/comments-ecoku.css.
+
+  Params (dict): page, cfg (params.comments.ecoku):
+    serverURL  (required) e.g. https://comments.example.com
+    siteId     (required)
+    scriptURL  loader URL (default <serverURL>/client/ecoku-loader.js)
+    cssURL     Ecoku stylesheet. Default "none": Ecoku loads no CSS and the
+               theme's own stylesheet (assets/css/features/comments-ecoku.css,
+               built and fingerprinted here, loaded by comments.js together
+               with the loader: data-ecoku-css, data-ecoku-css-integrity)
+               styles everything. Set a URL (e.g.
+               <serverURL>/client/ecoku.css) to use Ecoku's own.
+    pageSize   comments per page (1–100, default 10)
+    theme      auto | light | dark (default auto: follows the page)
+    i18n       en | zh-CN | zh-Hant (default: from the page's language)
+*/ -}}
+{{- $page := .page }}
+{{- $cfg := .cfg }}
+{{- if not (and $cfg.serverURL $cfg.siteId) }}
+  {{- errorf "comments: ecoku needs params.comments.ecoku.serverURL and siteId" }}
+{{- end }}
+{{- $server := strings.TrimSuffix "/" $cfg.serverURL }}
+{{- $script := $cfg.scriptURL | default (printf "%s/client/ecoku-loader.js" $server) }}
+{{- /* Ecoku's interface language follows the page: en, zh-Hant or zh-CN.
+     Other languages use the Ecoku site's own default. */}}
+{{- $i18n := $cfg.i18n | default "" }}
+{{- if and $i18n (not (in (slice "en" "zh-CN" "zh-Hant") $i18n)) }}
+  {{- errorf "comments: params.comments.ecoku.i18n must be en, zh-CN or zh-Hant, got %q" $i18n }}
+{{- end }}
+{{- if not $i18n }}
+  {{- $locale := lower ($page.Language.Locale | default $page.Language.Lang) }}
+  {{- if hasPrefix $locale "en" }}{{ $i18n = "en" }}
+  {{- else if or (hasPrefix $locale "zh-hant") (in (slice "zh-tw" "zh-hk" "zh-mo") $locale) }}{{ $i18n = "zh-Hant" }}
+  {{- else if hasPrefix $locale "zh" }}{{ $i18n = "zh-CN" }}
+  {{- end }}
+{{- end }}
+{{- /* comments per page: 1–100 */}}
+{{- $pageSize := 10 }}
+{{- if ne $cfg.pageSize nil }}
+  {{- $pageSize = int $cfg.pageSize }}
+  {{- if or (lt $pageSize 1) (gt $pageSize 100) }}
+    {{- warnf "comments: params.comments.ecoku.pageSize must be between 1 and 100, got %v; using 10" $cfg.pageSize }}
+    {{- $pageSize = 10 }}
+  {{- end }}
+{{- end }}
+{{- /* The theme's comment styles, loaded on demand with the loader (not in
+     the page's head: readers who never reach the comments never fetch them). */}}
+{{- $css := false }}
+{{- if eq ($cfg.cssURL | default "none") "none" }}
+  {{- $css = partialCached "func/css-asset.html" (dict "src" "css/features/comments-ecoku.css" "out" "css/comments-ecoku.css") "css/features/comments-ecoku.css" "css/comments-ecoku.css" }}
+{{- end }}
+{{- partial "assets/use.html" (dict "page" $page "feature" "comments") }}
+<div class="ecoku-shell" id="ecoku-comments" data-ecoku-comments data-comments-loader="{{ $script }}"
+  aria-busy="false"
+  data-server-url="{{ $server }}"
+  data-site-id="{{ $cfg.siteId }}"
+  data-page-key="{{ $page.RelPermalink }}"
+  data-page-title="{{ $page.Title }}"
+  data-page-size="{{ $pageSize }}"
+  data-theme="{{ $cfg.theme | default "auto" }}"
+  data-css-url="{{ $cfg.cssURL | default "none" }}"
+  data-error-text="{{ T "commentsError" }}"
+  {{- with $css }} data-ecoku-css="{{ .RelPermalink }}"
+  {{- with .Data.Integrity }} data-ecoku-css-integrity="{{ . }}"{{ end }}{{ end }}
+  {{- with $i18n }} data-i18n="{{ . }}"{{ end }}>
+  <div class="comments-status" data-ecoku-loader hidden>
+    <p data-ecoku-status></p>
+    <button class="comments-retry" type="button" data-ecoku-retry hidden>{{ T "commentsRetry" }}</button>
+  </div>
+  <div data-ecoku-mount></div>
+  <noscript><p class="comments-noscript">{{ T "commentsNoScript" }}</p></noscript>
+</div>

@@ -1,0 +1,168 @@
+# Theme defaults. Site configuration overrides any value here.
+# Every parameter is documented in the exampleSite docs (content/docs/configuration).
+#
+# Note: Hugo does not merge [markup] from theme config. Settings the theme
+# relies on are enforced in render hooks (code highlighting) or must be set in
+# the site config (stand-alone image figures, block attributes): see
+# exampleSite/content/docs/installation.md.
+
+[module]
+  [module.hugoVersion]
+    min = "0.158.0"
+    extended = false
+
+[params]
+  description = ""
+
+  # [params.author]  name, avatar (assets/ or static/ path), bio (Markdown)
+  # social = [ { name = "github", url = "", title = "GitHub" } ]
+
+  [params.home]
+    intro = true          # author intro above recent posts
+    # title = ''          # intro heading; default params.author.name
+    # bio = ''            # intro text (Markdown); default params.author.bio
+    recentCount = 8       # 0 = all posts
+
+  [params.list]
+    groupByYear = true
+    paginate = false
+
+  [params.article]
+    toc = true            # per page: front matter `toc = false`
+    tocMinHeadings = 2
+    tocMaxLevel = 3
+    readingTime = true    # site-wide only (per page `hideMeta = true` hides the whole meta line)
+    wordCount = true      # site-wide only
+    cover = true                # show the cover (front matter `images` / bundle *cover*); per page `hideCover = true`
+    imageViewer = true    # per image: figure `zoom=false`
+    # Copyright card on original posts (front matter `original = false` or `copyright = false` hides it)
+    # [params.article.copyright]
+    #   license = "CC BY-NC-SA 4.0"
+    #   url = "/copyright/"
+    #   note = ""
+    # QR code buttons above the copyright card (front matter `qrcodes = false` hides them):
+    # hovering, clicking or tapping one shows its square image.
+    # [[params.article.qrcodes]]
+    #   icon = "wechat"           # assets/icons/<name>.svg; default "qrcode"
+    #   label = "WeChat"          # "" = icon only (the caption then names the button)
+    #   image = "qrcodes/wechat.png"  # assets/, static/ or URL
+    #   caption = ""              # optional line under the image (Markdown)
+
+  # Live photos (live-photo shortcode): zoom = true lets a click open the still
+  # in the image viewer; per photo `zoom=true|false` overrides this.
+  [params.livePhoto]
+    zoom = false
+
+  [params.colorScheme]
+    toggle = true
+
+  # One accent color drives the palette: links, current state, emphasis.
+  # The dark-scheme accent and the tinted greys are derived from it; set
+  # accentDark only to override the derived dark accent. (The dark scheme's
+  # ground is always Eigengrau, #16161d.) A value is a CSS
+  # color: #rgb, #rgba, #rrggbb, #rrggbbaa, or rgb() hsl() hwb() lab() lch()
+  # oklab() oklch() with numbers; anything else (#12345, rgb(nope), a color
+  # name) is ignored with a warning and the default stays.
+  [params.style]
+    accent = "#b75133"
+    # accentDark = ""
+
+  # Fonts. By default Icy uses system fonts only: system-ui for Latin text,
+  # plus each platform's CJK face on Chinese, Japanese and Korean pages
+  # (assets/css/base/tokens.css). Set a CSS font-family list to replace the
+  # default; set it per language under [languages.<lang>.params.fonts]. Names
+  # are comma-separated, quoted ones with matching quotes; a malformed list
+  # (unmatched quote, empty entry) is ignored with a warning.
+  # [params.fonts]
+  #   sans = ''               # e.g. '"Inter", system-ui, sans-serif'
+  #   mono = ''               # e.g. '"JetBrains Mono", ui-monospace, monospace'
+  #   stylesheets = []        # web font CSS: an absolute URL, a /path in static/, or a path in assets/
+
+  [params.search]
+    page = "/search"      # header search link appears only if this page exists
+    maxResults = 20
+    contentLimit = 20000  # characters of body text indexed per page
+
+  # Default social preview image (front matter `images` and bundle cover images win).
+  # images = ["og.png"]
+
+  # Identity: one square icon (assets/, PNG/JPG, >= 512px) generates favicon,
+  # Apple touch icon and web-app icons; themeColor colors the browser chrome.
+  [params.brand]
+    icon = ""
+    iconSVG = ""
+    [params.brand.themeColor]
+      light = "#ffffff"
+      dark = "#16161d"
+
+  # JSON-LD publisher. sameAs defaults to the http(s) links in params.social.
+  [params.schema]
+    publisherType = "Person"    # Person | Organization
+    sameAs = []
+    twitterSite = ""            # e.g. "@handle"
+
+  # Search engine verification tokens: google, bing, yandex, baidu, naver.
+  [params.verification]
+
+  [params.rss]
+    fullText = false            # include full content (<content:encoded>): theme markup and data attributes removed, links made absolute
+
+  [params.robots]
+    blockAI = false             # disallow known AI crawlers in robots.txt
+
+  # Comments: provider "ecoku" | "" (off). Pages opt out with `comments = false`.
+  [params.comments]
+    provider = ""
+    # [params.comments.ecoku]
+    #   serverURL = "https://comments.example.com"
+    #   siteId = "example.com"
+    #   scriptURL = ""      # default: <serverURL>/client/ecoku-loader.js
+    #   cssURL = "none"     # default: the theme styles the comments (its stylesheet loads with the comments, on demand); set Ecoku's CSS URL to use its own
+    #   pageSize = 10       # comments per page, 1–100
+    #   theme = "auto"      # auto | light | dark
+    #   i18n = ""           # en | zh-CN | zh-Hant; default: from the page language
+
+  # Analytics: provider "plausible" (Plausible CE) | "" (off). Pages opt out with `analytics = false`.
+  [params.analytics]
+    provider = ""
+    # [params.analytics.plausible]
+    #   scriptURL = "https://plausible.io/js/pa-XXXX.js"
+    #   endpoint = ""       # optional, for proxied / self-hosted setups
+
+  # Footer extras: text (Markdown) and a hosting / sponsor credit (icon from assets/icons/).
+  # [params.footer]
+  #   (the [[menus.footer]] links form one centred row, a dot between; 5 or fewer keeps it on one line)
+  #   copyright = true          # "© <since>–<this year> <params.author.name>" under the links; false hides it
+  #   since = 0                 # first copyright year; 0 = year of the earliest dated page
+  #   poweredBy = true          # "Powered by Hugo & Icy"
+  #   text = ""
+  #   [params.footer.credit]   # name and url are both required, or the credit is left out with a warning
+  #     prefix = "Hosted on"
+  #     name = ""
+  #     url = ""
+  #     icon = ""
+
+  # Repository cards (repo / repo-grid shortcodes) read the host's API at
+  # build time. GitHub allows 60 anonymous requests an hour; set the
+  # HUGO_GITHUB_TOKEN environment variable (a CI secret) to raise that.
+  # [params.repo]
+  #   userAgent = ''
+
+  [params.friends]
+    ref = ""              # optional `ref` query parameter added to friend links
+
+  # Prefetch / prerender same-site links on intent. Only links under the
+  # baseURL's path are speculated. Other values are replaced by the defaults
+  # below, with a warning.
+  [params.speculationRules]
+    enable = true
+    action = "prefetch"   # prefetch | prerender
+    eagerness = "moderate"  # immediate | eager | moderate | conservative
+
+  # WeChat Official Account export, in local preview only: under `hugo server`,
+  # add #wechat to the address of an article to copy it for the WeChat editor.
+  # A published site is never affected.
+  [params.wechat]
+    enable = false
+    # baseURL = ""        # the public address of the site, to list links to its own pages
+

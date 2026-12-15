@@ -1,0 +1,20 @@
+{
+  "libraries": [
+    {
+      "name": "Pele",
+      "version": "1.6.0",
+      "upstream": "https://github.com/obsidianmd/pele",
+      "file": "pele.global.js",
+      "sha256": "b82d1bcd435302779a945e1e0f4a54ea56fb26e010ce3f2122f4216fcfc095d7",
+      "license": "pele.LICENSE"
+    },
+    {
+      "name": "mp-darkmode",
+      "version": "1.2.2",
+      "upstream": "https://github.com/wechatjs/mp-darkmode",
+      "file": "darkmode.min.js",
+      "sha256": "3c562121f33ff7f56f5a6c1dcce1de7b63af01582ddc96377458d8f0652d2ce4",
+      "license": "darkmode.LICENSE"
+    }
+  ]
+}

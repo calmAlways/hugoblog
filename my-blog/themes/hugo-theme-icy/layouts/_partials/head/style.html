@@ -1,0 +1,83 @@
+{{- /*
+  Site-level style settings, written as custom properties on :root. This
+  <style> is outside the theme's cascade layers, so it wins over the token
+  defaults without extra specificity.
+
+  params.style.accent / accentDark — tokens.css derives the dark-scheme
+    accent and the tinted greys from them. A plain CSS color (#rgb, #rgba,
+    #rrggbb, #rrggbbaa, or rgb() hsl() hwb() lab() lch() oklab() oklch() of
+    numbers); anything else is ignored with a warning and the default stays.
+  params.fonts.sans / mono — a CSS font-family list replacing the theme's
+    system-font default (which already varies by language, see tokens.css):
+    comma-separated names, quoted ones with matching quotes. A malformed list
+    (unmatched quote, empty entry) is ignored with a warning.
+    Set them per language under [languages.<lang>.params.fonts].
+  params.fonts.stylesheets — web font CSS to load: an absolute URL
+    ("https://…" or "//…"; a preconnect is added for its origin), a site path
+    starting with "/" (a file in static/), or a path in assets/ (minified and
+    fingerprinted in production).
+*/ -}}
+{{- $style := site.Params.style | default dict }}
+{{- $fonts := site.Params.fonts | default dict }}
+{{- $decls := slice }}
+
+{{- /* #rgb #rgba #rrggbb #rrggbbaa, or a color function of at least three
+     numbers (units, %, "none" and a "/ alpha" allowed): rgb(nope) or #12345
+     would be invalid CSS and take the whole palette down with them. */}}
+{{- $number := `[+-]?(?:\d+\.?\d*|\.\d+)(?:%|[a-z]+)?|none` }}
+{{- $color := printf `(?i)^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*(?:%[1]s)(?:[\s,/]+(?:%[1]s)){2,}\s*\))$` $number }}
+{{- range $key, $prop := dict "accent" "--accent" "accentDark" "--accent-dark" }}
+  {{- with index $style $key }}
+    {{- $value := . | string | strings.TrimSpace }}
+    {{- if findRE $color $value }}
+      {{- $decls = $decls | append (printf "%s:%s" $prop $value) }}
+    {{- else }}
+      {{- warnf "hugo-theme-icy: params.style.%s %q is not a CSS color; ignored" $key $value }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- /* Family names separated by commas, none empty: a name is quoted ("Noto
+     Sans SC" or 'Fira Code', the quotes matching) or plain words (system-ui,
+     Segoe UI); nothing that could end the declaration or the style element. */}}
+{{- $name := `"[\p{L}\p{N} _.-]+"|'[\p{L}\p{N} _.-]+'|[\p{L}\p{N}_.-]+(?:\s+[\p{L}\p{N}_.-]+)*` }}
+{{- $family := printf `^(?:%[1]s)(?:\s*,\s*(?:%[1]s))*$` $name }}
+{{- range $key, $prop := dict "sans" "--font-sans" "mono" "--font-mono" }}
+  {{- with index $fonts $key }}
+    {{- $value := . | string | strings.TrimSpace }}
+    {{- if findRE $family $value }}
+      {{- $decls = $decls | append (printf "%s:%s" $prop $value) }}
+    {{- else }}
+      {{- warnf "hugo-theme-icy: params.fonts.%s %q is not a font-family list; ignored" $key $value }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- $origins := slice }}
+{{- range $fonts.stylesheets }}
+  {{- $src := . | string | strings.TrimSpace }}
+  {{- if or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "//") }}
+    {{- with urls.Parse (cond (hasPrefix $src "//") (printf "https:%s" $src) $src) }}
+      {{- $origin := printf "%s://%s" .Scheme .Host }}
+      {{- if not (in $origins $origin) }}
+        {{- $origins = $origins | append $origin }}
+<link rel="preconnect" href="{{ $origin }}">
+      {{- end }}
+    {{- end }}
+<link rel="stylesheet" href="{{ $src }}">
+  {{- else if hasPrefix $src "/" }}
+<link rel="stylesheet" href="{{ $src | relURL }}">
+  {{- else }}
+    {{- with resources.Get $src }}
+      {{- $css := . }}
+      {{- if hugo.IsProduction }}{{ $css = . | minify | fingerprint }}{{ end }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" {{- with $css.Data.Integrity }} integrity="{{ . }}"{{ end }}>
+    {{- else }}
+      {{- errorf "hugo-theme-icy: params.fonts.stylesheets entry %q not found in assets/ (start it with / for a file in static/, or use an absolute URL)" $src }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- with $decls }}
+<style>:root{ {{- delimit . ";" | safeCSS -}} }</style>
+{{- end }}

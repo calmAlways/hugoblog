@@ -1,0 +1,13 @@
+{{- /*
+  The address of the page being rendered. Differs from .Permalink only on page
+  2 and on of a paginated list (func/archive.html), which are their own
+  canonical pages: .Permalink is always that of page 1.
+  Params: the page. Returns string (absolute URL).
+*/ -}}
+{{- $url := .Permalink }}
+{{- if in (slice "section" "term") .Kind }}
+  {{- with (partial "func/archive.html" .).paginator }}
+    {{- if gt .PageNumber 1 }}{{ $url = .URL | absURL }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- return $url }}

@@ -1,0 +1,27 @@
+{{- /*
+  A page's full content for a feed (<content:encoded>), feed-independent: the
+  same for the home, section and term feeds. Call with partialCached, keyed on
+  the page's permalink.
+  - Theme UI (<!--ui-->…<!--/ui-->) and the attributes only the theme's
+    stylesheet and scripts use (srcset/sizes, data-*, the --lqip placeholder
+    in style) are removed. data-* attributes are only removed inside tags, so
+    code samples that mention them stay intact.
+  - Root-relative URLs become absolute: the origin (scheme://host) is put in
+    front of paths that already carry the baseURL path ("/sub/img.png").
+  - "]]>" is split so the CDATA section cannot end early.
+  Params: the page. Returns string (HTML).
+*/ -}}
+{{- $origin := "" }}
+{{- with urls.Parse site.Home.Permalink }}{{ $origin = printf "%s://%s" .Scheme .Host }}{{ end }}
+{{- $html := .Content | string | replaceRE `(?s)<!--ui-->.*?<!--/ui-->` "" }}
+{{- $html = replaceRE `\s(?:srcset|sizes)="[^"]*"` "" $html }}
+{{- $html = replaceRE `\sstyle="--lqip:[^"]*"` "" $html }}
+{{- /* One data-* attribute per tag and pass; no tag carries more than a few. */}}
+{{- range seq 6 }}
+  {{- if strings.Contains $html " data-" }}
+    {{- $html = replaceRE `(<[a-zA-Z][^<>]*?)\sdata-[a-z0-9_-]+(?:="[^"]*")?([\s/>])` "${1}${2}" $html }}
+  {{- end }}
+{{- end }}
+{{- $html = replaceRE `(\s(?:href|src|poster)=")/([^/])` (printf "${1}%s/${2}" $origin) $html }}
+{{- $html = replace $html "]]>" "]]]]><![CDATA[>" }}
+{{- return $html }}

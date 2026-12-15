@@ -1,0 +1,18 @@
+{{- /* Favicons and web app manifest (func/brand.html). The browser theme
+     colors are in head/color-scheme.html, with the script that pins them. */ -}}
+{{- $b := partialCached "func/brand.html" "brand" }}
+{{- with $b.svg }}
+<link rel="icon" href="{{ . }}" type="image/svg+xml">
+{{- end }}
+{{- with $b.favicon }}
+<link rel="icon" href="{{ .RelPermalink }}" type="image/png" sizes="32x32">
+{{- end }}
+{{- if not (or $b.svg $b.favicon) }}
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+{{- end }}
+{{- with $b.appleTouch }}
+<link rel="apple-touch-icon" href="{{ .RelPermalink }}">
+{{- end }}
+{{- if or $b.icon192 $b.icon512 }}
+<link rel="manifest" href="{{ $b.manifest.RelPermalink }}">
+{{- end }}

@@ -1,0 +1,26 @@
+{{- /*
+  Inline an SVG icon from assets/icons/<name>.svg (a site file overrides the theme's).
+  Icons should draw with currentColor so they follow the text color.
+
+  Usage:
+    {{ partial "icon.html" "search" }}                         decorative
+    {{ partial "icon.html" (dict "name" "github" "label" "GitHub") }}  meaningful
+
+  Params: name (required), label (optional accessible name; without it the
+  icon is aria-hidden), class (optional extra class).
+*/ -}}
+{{- $opts := cond (reflect.IsMap .) . (dict "name" .) -}}
+{{- $name := $opts.name | string | strings.TrimSpace | lower -}}
+{{- if not (findRE `^[a-z0-9][a-z0-9_-]*$` $name) -}}
+  {{- errorf "icon: invalid name %q (use the file name in assets/icons/ without .svg)" $opts.name -}}
+{{- end -}}
+{{- /* The file is read and parsed once per icon name (func/icon-svg.html). */ -}}
+{{- $icon := partialCached "func/icon-svg.html" $name $name -}}
+{{- $class := trim (printf "icon %s" ($opts.class | default "")) " " -}}
+{{- $attrs := printf ` class="%s" width="%s" height="1em"` $class $icon.width -}}
+{{- with $opts.label -}}
+  {{- $attrs = printf `%s role="img" aria-label="%s"` $attrs (. | htmlEscape) -}}
+{{- else -}}
+  {{- $attrs = printf `%s aria-hidden="true" focusable="false"` $attrs -}}
+{{- end -}}
+{{- replace $icon.svg "<svg" (printf "<svg%s" $attrs) 1 | safeHTML -}}

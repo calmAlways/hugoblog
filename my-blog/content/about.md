@@ -1,5 +1,9 @@
 +++
 title = '关于'
+toc = false
+hideMeta = true
+comments = false
+schemaType = 'AboutPage'
 +++
 
 ## 关于我

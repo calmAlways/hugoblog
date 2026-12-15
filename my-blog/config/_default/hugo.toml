@@ -1,7 +1,8 @@
 baseURL = 'https://blog.canglang.me/'
-theme = 'congo-2.14.0'
+theme = 'hugo-theme-icy'
 defaultContentLanguage = 'zh-cn'
 hasCJKLanguage = true
+mainSections = ['posts']
 timeZone = 'Asia/Shanghai'
 
 enableRobotsTXT = true
@@ -11,7 +12,7 @@ summaryLength = 70
   pagerSize = 10
 
 [outputs]
-  home = ['HTML', 'RSS', 'JSON']
+  home = ['HTML', 'RSS']
 
 [privacy]
   [privacy.vimeo]

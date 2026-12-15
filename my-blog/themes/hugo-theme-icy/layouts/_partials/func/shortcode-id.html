@@ -1,0 +1,18 @@
+{{- /*
+  A stable element id prefix for a shortcode: the same on every build and on
+  every machine (unlike one derived from .Position, which holds the path of
+  the source file). Built from the page and the shortcode's ordinal; for a
+  shortcode nested in other shortcodes (whose ordinal counts within its
+  parent) the ordinals of its parents too.
+
+  Params (dict): ctx (shortcode context), prefix (e.g. "tabs").
+  Returns string, e.g. "tabs-1a2b3c4d".
+*/ -}}
+{{- $key := printf "%s|%d" .ctx.Page.RelPermalink .ctx.Ordinal }}
+{{- with .ctx.Parent }}
+  {{- $key = printf "%s|%d" $key .Ordinal }}
+  {{- with .Parent }}
+    {{- $key = printf "%s|%d" $key .Ordinal }}
+  {{- end }}
+{{- end }}
+{{- return printf "%s-%s" .prefix (substr (md5 $key) 0 8) }}

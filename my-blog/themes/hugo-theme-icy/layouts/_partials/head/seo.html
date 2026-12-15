@@ -1,0 +1,79 @@
+{{- /*
+  Search and social metadata.
+  - robots: noindex outside production and on pages with `robotsNoIndex = true`
+    (absence of the tag means "index, follow").
+  - Site verification: params.verification.{google, bing, yandex, baidu, naver}.
+  - Open Graph + Twitter Card. Regular pages of mainSections are articles
+    (published/modified time, section, up to 6 tags); everything else is a
+    website. The preview image comes from func/social-image.html.
+  og:url is written with the canonical link (head/location.html).
+  Context: the page.
+*/ -}}
+{{- $description := partialCached "func/description.html" . .Path .Language.Lang }}
+{{- $protected := .Params.protected.enabled }}
+{{- if $protected }}
+<meta name="robots" content="noindex, nofollow, noarchive">
+{{- else if or (not hugo.IsProduction) .Params.robotsNoIndex }}
+<meta name="robots" content="noindex, nofollow">
+{{- end }}
+{{- with site.Params.author.name }}
+<meta name="author" content="{{ . }}">
+{{- end }}
+{{- $verification := dict
+  "google" "google-site-verification" "bing" "msvalidate.01" "yandex" "yandex-verification"
+  "baidu" "baidu-site-verification" "naver" "naver-site-verification"
+}}
+{{- range $key, $name := $verification }}
+  {{- with index (site.Params.verification | default dict) $key }}
+<meta name="{{ $name }}" content="{{ . }}">
+  {{- end }}
+{{- end }}
+
+{{- /* Open Graph */}}
+{{- $title := cond .IsHome site.Title (partial "func/title.html" . | default site.Title) }}
+{{- $locale := replace (site.Language.Locale | default site.Language.Lang) "-" "_" }}
+{{- $isArticle := and .IsPage (in site.MainSections .Type) (not $protected) }}
+{{- $image := cond $protected false (partialCached "func/social-image.html" . .Path) }}
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title | plainify }}">
+{{- with $description }}
+<meta property="og:description" content="{{ . }}">
+{{- end }}
+<meta property="og:locale" content="{{ $locale }}">
+<meta property="og:type" content="{{ cond $isArticle "article" "website" }}">
+{{- if $isArticle }}
+  {{- $iso := "2006-01-02T15:04:05-07:00" }}
+  {{- with .PublishDate }}{{ if not .IsZero }}
+<meta property="article:published_time" content="{{ .Format $iso }}">
+  {{- end }}{{ end }}
+  {{- with .Lastmod }}{{ if not .IsZero }}
+<meta property="article:modified_time" content="{{ .Format $iso }}">
+  {{- end }}{{ end }}
+<meta property="article:section" content="{{ (site.GetPage .Section).LinkTitle | default .Section }}">
+  {{- range first 6 (.GetTerms "tags") }}
+<meta property="article:tag" content="{{ .LinkTitle }}">
+  {{- end }}
+{{- end }}
+{{- with $image }}
+<meta property="og:image" content="{{ .url }}">
+  {{- with .type }}
+<meta property="og:image:type" content="{{ . }}">
+  {{- end }}
+  {{- if .width }}
+<meta property="og:image:width" content="{{ .width }}">
+<meta property="og:image:height" content="{{ .height }}">
+  {{- end }}
+{{- end }}
+
+{{- /* Twitter / X Card */}}
+<meta name="twitter:card" content="{{ cond (not $image) "summary" "summary_large_image" }}">
+<meta name="twitter:title" content="{{ $title | plainify }}">
+{{- with $description }}
+<meta name="twitter:description" content="{{ . }}">
+{{- end }}
+{{- with $image }}
+<meta name="twitter:image" content="{{ .url }}">
+{{- end }}
+{{- with site.Params.schema.twitterSite }}
+<meta name="twitter:site" content="{{ . }}">
+{{- end }}

@@ -1,0 +1,17 @@
+{{- /*
+  Links:
+  - Resolve page paths to the page in the current language, so a plain
+    `[x](/posts/hello/)` links to the Chinese post from a Chinese page (and
+    gets the baseURL path); relative destinations also resolve to page
+    resources (`[x](../other.md)`, `[x](file.pdf)`). Site paths that are no
+    page (files in static/) get the baseURL path too
+    (func/resolve-link.html, shared with figure links and site links).
+  - Mark off-site links with rel="external". Links open in the same tab.
+*/ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $href := partial "func/resolve-link.html" (dict "page" .PageInner "dest" .Destination) -}}
+{{- $external := and $u.IsAbs (in (slice "http" "https") $u.Scheme) (ne $u.Host (urls.Parse site.BaseURL).Host) -}}
+<a href="{{ $href }}"
+  {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- if $external }} rel="external"{{ end }}>{{ .Text }}</a>
+{{- /* chomp trailing newline */ -}}

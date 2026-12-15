@@ -1,0 +1,3 @@
+/* Lazy feature bundle for Ecoku comments — loaded by assets/js/modules/comments.js
+   before Ecoku mounts when data-css-url="none". */
+@import "../components/comments-ecoku.css" layer(components);

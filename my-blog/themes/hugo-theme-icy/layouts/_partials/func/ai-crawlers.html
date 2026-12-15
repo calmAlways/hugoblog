@@ -1,0 +1,30 @@
+{{- /*
+  User agents of AI training / answer crawlers, used by robots.txt when
+  params.robots.blockAI is true. Grouped into one record (several
+  User-agent lines share one Disallow), as RFC 9309 allows.
+  A crawler matches the line that holds its product token, and parsers read
+  a User-agent value only up to the first space or slash: a bot published as
+  "Kangaroo Bot" or "iaskspider/2.0" is listed by that first word, so it is
+  still blocked. (RFC 9309 strictly allows only letters, "-" and "_" in a
+  token; the digits and dots some bots use in theirs are kept, as parsers
+  accept them.) Case-insensitive duplicates are removed.
+*/ -}}
+{{- return slice
+  "AddSearchBot" "AI2Bot" "Ai2Bot-Dolma" "aiHitBot" "Amazonbot" "Andibot"
+  "anthropic-ai" "Applebot-Extended" "Awario" "bedrockbot" "bigsur.ai"
+  "Brightbot" "Bytespider" "CCBot" "ChatGPT" "ChatGPT-User" "Claude-SearchBot"
+  "Claude-User" "Claude-Web" "ClaudeBot" "CloudVertexBot" "cohere-ai" "cohere-training-data-crawler"
+  "Cotoyogi" "Crawlspace" "Datenbank" "DeepSeekBot" "Devin" "Diffbot"
+  "DuckAssistBot" "Echobot" "EchoboxBot" "FacebookBot" "Factset_spyderbot"
+  "FirecrawlAgent" "FriendlyCrawler" "Gemini-Deep-Research" "Google-CloudVertexBot" "Google-Extended" "Google-Firebase"
+  "GoogleAgent-Mariner" "GoogleOther" "GoogleOther-Image" "GoogleOther-Video" "GPTBot" "iaskspider"
+  "ICC-Crawler" "ImagesiftBot" "img2dataset" "ISSCyberRiskCrawler" "Kangaroo" "LinerBot"
+  "Meta-ExternalAgent" "Meta-ExternalFetcher" "meta-webindexer" "MistralAI-User"
+  "MyCentralAIScraperBot" "netEstate" "NovaAct" "OAI-SearchBot" "omgili"
+  "omgilibot" "OpenAI" "Operator" "PanguBot" "Panscient"
+  "Perplexity-User" "PerplexityBot" "PetalBot" "PhindBot" "Poseidon" "QualifiedBot"
+  "QuillBot" "SBIntuitionsBot" "Scrapy" "SemrushBot-OCOB" "SemrushBot-SWA"
+  "ShapBot" "Sidetrade" "TerraCotta" "Thinkbot" "TikTokSpider" "Timpibot"
+  "VelenPublicWebCrawler" "WARDBot" "Webzio-Extended" "wpbot" "YaK" "YandexAdditional"
+  "YandexAdditionalBot" "YouBot"
+-}}

@@ -1,0 +1,153 @@
+{{- /*
+  Asset pipeline — Hugo's built-in esbuild, no Node toolchain.
+
+  Runs deferred (see head.html): by then every template, shortcode and render
+  hook on the page has registered what it rendered, so each page links the
+  core bundle plus only the features it uses: fixed group bundles and single
+  feature files (assets/registry.html).
+
+  Development: readable output + linked source maps, stable URLs.
+  Production: minified, fingerprinted, with Subresource Integrity.
+
+  Context: the page.
+*/ -}}
+{{- $page := . }}
+{{- $registered := $page.Store.Get "icyFeatures" | default dict }}
+
+{{- /* Resolve dependencies (one level is enough for the current registry). */}}
+{{- $registry := partialCached "assets/registry.html" "registry" }}
+{{- range $registry }}
+  {{- if index $registered .name }}
+    {{- range .needs }}{{ $registered = merge $registered (dict . true) }}{{ end }}
+  {{- end }}
+{{- end }}
+
+{{- /* Core first (shared by every page), then the page's features in registry
+     order: a fixed group bundle for the groups it touches (a page that uses
+     any member loads the whole group, which is the same cached file on every
+     page) and one file for each feature outside a group.
+     On protected pages only the shell's features load up front (with their
+     groups); what the encrypted body registered goes into one deferred bundle
+     that protected.js loads after unlock. */}}
+{{- $isProtected := ($page.Params.protected | default dict).enabled | default false }}
+{{- $shellSet := dict "article" true "protected" true "comments" true "wechat" true }}
+{{- $groupUsed := dict }}
+{{- range $f := $registry }}
+  {{- if and $f.group (index $registered $f.name) (not $f.lazy) (or (not $isProtected) (index $shellSet $f.name)) }}
+    {{- $groupUsed = merge $groupUsed (dict $f.group true) }}
+  {{- end }}
+{{- end }}
+{{- /* Up-front assets in cascade order: (dict "group" name) or (dict "feature" name). */}}
+{{- $styles := slice }}
+{{- $scripts := slice }}
+{{- $placed := dict }}
+{{- $unlockCssFeatures := slice }}
+{{- $unlockJsFeatures := slice }}
+{{- range $f := $registry }}
+  {{- if and (index $registered $f.name) (not $f.lazy) }}
+    {{- if and $f.group (index $groupUsed $f.group) }}
+      {{- if not (index $placed $f.group) }}
+        {{- $placed = merge $placed (dict $f.group true) }}
+        {{- $styles = $styles | append (dict "group" $f.group) }}
+        {{- $scripts = $scripts | append (dict "group" $f.group) }}
+      {{- end }}
+    {{- else if and $isProtected (not (index $shellSet $f.name)) }}
+      {{- if ne $f.css false }}{{ $unlockCssFeatures = $unlockCssFeatures | append $f.name }}{{ end }}
+      {{- if $f.js }}{{ $unlockJsFeatures = $unlockJsFeatures | append $f.name }}{{ end }}
+    {{- else }}
+      {{- if ne $f.css false }}{{ $styles = $styles | append (dict "feature" $f.name) }}{{ end }}
+      {{- if $f.js }}{{ $scripts = $scripts | append (dict "feature" $f.name) }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- /* Vendored libraries are not linked: they are listed (fingerprinted URL and
+     integrity hash) in an inert JSON block, and the feature module loads them
+     when needed (assets/js/modules/vendor.js). */}}
+{{- $vendor := dict }}
+{{- range $registry }}
+  {{- if and .vendor (index $registered .name) }}
+    {{- $list := slice }}
+    {{- range .vendor }}
+      {{- with resources.Get . }}
+        {{- with . | fingerprint }}
+          {{- $list = $list | append (dict "src" .RelPermalink "integrity" .Data.Integrity) }}
+        {{- end }}
+      {{- else }}
+        {{- errorf "icy: vendor script %q not found in assets/" . }}
+      {{- end }}
+    {{- end }}
+    {{- $vendor = merge $vendor (dict .name $list) }}
+  {{- end }}
+{{- end }}
+{{- with $vendor }}
+{{ printf `<script type="application/json" id="icy-vendor">%s</script>` (. | jsonify) | safeHTML }}
+{{- end }}
+
+{{- /* Protected pages: expose post-unlock feature bundles in an inert JSON
+     block so protected.js loads them only after the password succeeds. */}}
+{{- if and $isProtected (or (gt (len $unlockCssFeatures) 0) (gt (len $unlockJsFeatures) 0)) }}
+  {{- $unlockAssets := dict }}
+  {{- if gt (len $unlockCssFeatures) 0 }}
+    {{- $uCssKey := delimit $unlockCssFeatures "," }}
+    {{- with partialCached "func/feature-bundle.html" (dict "kind" "css" "features" $unlockCssFeatures "prefix" "u") "css" "u" $uCssKey }}
+      {{- $unlockAssets = merge $unlockAssets (dict "css" (dict "href" .RelPermalink "integrity" (.Data.Integrity | default ""))) }}
+    {{- end }}
+  {{- end }}
+  {{- if gt (len $unlockJsFeatures) 0 }}
+    {{- $uJsKey := delimit $unlockJsFeatures "," }}
+    {{- with partialCached "func/feature-bundle.html" (dict "kind" "js" "features" $unlockJsFeatures "prefix" "u") "js" "u" $uJsKey }}
+      {{- $unlockAssets = merge $unlockAssets (dict "js" (dict "src" .RelPermalink "integrity" (.Data.Integrity | default ""))) }}
+    {{- end }}
+  {{- end }}
+  {{- with $unlockAssets }}
+{{ printf `<script type="application/json" id="icy-protected-assets">%s</script>` (. | jsonify) | safeHTML }}
+  {{- end }}
+{{- end }}
+
+{{- $dev := hugo.IsDevelopment }}
+{{- partialCached "head/stylesheet.html" (dict "src" "css/core.css" "out" "css/core.css") "css/core.css" }}
+{{- range $styles }}
+  {{- with .feature }}
+    {{- $src := printf "css/features/%s.css" . }}
+    {{- partialCached "head/stylesheet.html" (dict "src" $src "out" (printf "css/%s.css" .)) $src }}
+  {{- end }}
+  {{- with .group }}
+    {{- $group := . }}
+    {{- $members := slice }}
+    {{- range $f := $registry }}
+      {{- if and (eq $f.group $group) (not $f.lazy) (ne $f.css false) }}{{ $members = $members | append $f.name }}{{ end }}
+    {{- end }}
+    {{- $name := printf "g-%s" $group }}
+    {{- with partialCached "func/feature-bundle.html" (dict "kind" "css" "features" $members "name" $name) "css" $name }}
+      {{- if $dev }}
+<link rel="stylesheet" href="{{ .RelPermalink }}">
+      {{- else }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- partialCached "head/script.html" (dict "src" "js/main.js" "out" "js/main.js") "js/main.js" }}
+{{- range $scripts }}
+  {{- with .feature }}
+    {{- $src := printf "js/features/%s.js" . }}
+    {{- partialCached "head/script.html" (dict "src" $src "out" (printf "js/%s.js" .)) $src }}
+  {{- end }}
+  {{- with .group }}
+    {{- $group := . }}
+    {{- $members := slice }}
+    {{- range $f := $registry }}
+      {{- if and (eq $f.group $group) (not $f.lazy) $f.js }}{{ $members = $members | append $f.name }}{{ end }}
+    {{- end }}
+    {{- $name := printf "g-%s" $group }}
+    {{- with partialCached "func/feature-bundle.html" (dict "kind" "js" "features" $members "name" $name) "js" $name }}
+      {{- if $dev }}
+<script type="module" src="{{ .RelPermalink }}"></script>
+      {{- else }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

@@ -1,0 +1,32 @@
+{{- /*
+  Find a file that a page refers to.
+
+  Lookup order: page bundle -> assets/ -> another page's bundle (site-root
+  path such as /posts/x/song.m4a, possibly in a subfolder of that bundle:
+  /friends/img/a.webp for bundle /friends; the path is walked up until a page
+  owns the remainder as a resource).
+
+  Params (dict): page (searched first), path (as written, "./" allowed).
+  Returns dict: resource (the Hugo resource, or false), base (the page whose
+  bundle holds it when that is another page, else false).
+*/ -}}
+{{- $path := strings.TrimPrefix "./" (.path | string) }}
+{{- $res := false }}
+{{- $base := false }}
+{{- with .page.Resources.Get $path }}
+  {{- $res = . }}
+{{- else with resources.Get (strings.TrimPrefix "/" $path) }}
+  {{- $res = . }}
+{{- end }}
+{{- if and (not $res) (hasPrefix $path "/") }}
+  {{- $segments := split (strings.Trim $path "/") "/" }}
+  {{- range $i := seq (sub (len $segments) 1) 1 }}
+    {{- if not $res }}
+      {{- with site.GetPage (printf "/%s" (delimit (first $i $segments) "/")) }}
+        {{- $owner := . }}
+        {{- with .Resources.Get (delimit (after $i $segments) "/") }}{{ $res = . }}{{ $base = $owner }}{{ end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return dict "resource" $res "base" $base }}

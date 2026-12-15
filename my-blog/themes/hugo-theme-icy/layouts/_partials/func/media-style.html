@@ -1,0 +1,15 @@
+{{- /*
+  Inline custom properties for a media frame: the blurred placeholder
+  (--lqip, see func/lqip.html) and optionally the aspect ratio (--ratio).
+
+  Params (dict): media (resolved media, func/resolve-media.html), ratio (bool:
+  add --ratio when the size is known).
+  Returns string ("" when there is nothing to set).
+*/ -}}
+{{- $m := .media }}
+{{- $style := "" }}
+{{- with partialCached "func/lqip.html" $m $m.url }}{{ $style = printf "--lqip: %s;" . }}{{ end }}
+{{- if and .ratio $m.width $m.height }}
+  {{- $style = printf "%s --ratio: %.4f;" $style (div (float $m.width) $m.height) }}
+{{- end }}
+{{- return $style }}

@@ -1,0 +1,41 @@
+{{- /*
+  Sitemap of what crawlers may index. Left out: pages with
+  `robotsNoIndex = true` or `sitemap.disable = true`, protected pages, terms
+  without a public article and taxonomy indexes without a public term.
+  Aggregate pages (home, sections, terms) take the lastmod of their newest
+  dated public article (every article below them, not only the direct
+  children); without one there is no <lastmod> rather than year 0001.
+*/ -}}
+{{- $never := time.AsTime "1900-01-01" }}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{- range .Pages }}
+    {{- $public := where .RegularPagesRecursive "Params.protected.enabled" "!=" true }}
+    {{- $public = where $public "Params.robotsNoIndex" "!=" true }}
+    {{- $dated := where $public "Lastmod" "gt" $never }}
+    {{- $aggregate := not .IsPage }}
+    {{- $include := and .Permalink (not .Sitemap.Disable) (ne .Params.protected.enabled true) (ne .Params.robotsNoIndex true) }}
+    {{- if eq .Kind "term" }}{{ $include = and $include (gt (len $public) 0) }}{{ end }}
+    {{- if eq .Kind "taxonomy" }}
+      {{- $terms := 0 }}
+      {{- range .Data.Terms }}{{ if where .Pages "Params.protected.enabled" "!=" true }}{{ $terms = add $terms 1 }}{{ end }}{{ end }}
+      {{- $include = and $include (gt $terms 0) }}
+    {{- end }}
+    {{- if $include }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if and $aggregate $dated }}
+    <lastmod>{{ (index $dated.ByLastmod.Reverse 0).Lastmod.Format "2006-01-02T15:04:05-07:00" }}</lastmod>
+    {{- else if and (not $aggregate) (not .Lastmod.IsZero) }}
+    <lastmod>{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+  </url>
+    {{- end }}
+  {{- end }}
+</urlset>

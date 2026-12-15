@@ -1,0 +1,6 @@
+{{- /*
+  Image formats Hugo can process (resize, convert): the MediaType.SubType of
+  a resource that may be scaled. Call with partialCached (key "raster").
+  Returns slice.
+*/ -}}
+{{- return slice "jpeg" "png" "webp" "tiff" "bmp" }}

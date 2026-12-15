@@ -1,0 +1,11 @@
+{{- /*
+  The feature names a page can register (assets/registry.html, without the
+  lazy ones) as a lookup map (name -> true), for the O(1) check in
+  assets/use.html. Call with partialCached.
+  Returns dict.
+*/ -}}
+{{- $names := dict }}
+{{- range partialCached "assets/registry.html" "registry" }}
+  {{- if not .lazy }}{{ $names = merge $names (dict .name true) }}{{ end }}
+{{- end }}
+{{- return $names }}

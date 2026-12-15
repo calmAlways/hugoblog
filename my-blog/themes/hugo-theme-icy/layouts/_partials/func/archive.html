@@ -1,0 +1,24 @@
+{{- /*
+  The post archive a section or term page lists (list.html): blog sections
+  (mainSections) and terms; other sections list their child pages instead.
+  Newest first, in pages of params.list.paginate when that is on.
+
+  head.html needs the page number of a paginated list before the body is
+  rendered (canonical, og:url, JSON-LD: func/page-url.html), so the page is
+  paginated here, for both callers: Hugo keeps the first collection a page was
+  paginated with, and this is the one place that names it.
+
+  Params: the page. Returns dict: archive (bool), pages (the page's posts,
+  newest first; all of them), paginator (the pager being rendered, or false).
+*/ -}}
+{{- $archive := false }}
+{{- $pages := false }}
+{{- $paginator := false }}
+{{- if and (in (slice "section" "term") .Kind) (or (in site.MainSections .Type) (eq .Kind "term")) }}
+  {{- $archive = true }}
+  {{- $pages = .RegularPagesRecursive.ByDate.Reverse }}
+  {{- if (site.Params.list | default dict).paginate }}
+    {{- $paginator = .Paginate $pages }}
+  {{- end }}
+{{- end }}
+{{- return dict "archive" $archive "pages" $pages "paginator" $paginator }}
