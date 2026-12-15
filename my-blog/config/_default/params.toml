@@ -2,7 +2,7 @@ shortName = '赛博日记'
 
 [home]
   intro = true
-  recentCount = 5
+  recentCount = 9
 
 [list]
   groupByYear = true
@@ -26,7 +26,3 @@ shortName = '赛博日记'
   copyright = true
   since = 2021
   poweredBy = true
-  [footer.credit]
-    prefix = '托管于'
-    name = 'Cloudflare'
-    url = 'https://pages.cloudflare.com/'
