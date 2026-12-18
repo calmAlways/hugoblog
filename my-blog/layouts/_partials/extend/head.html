@@ -3,3 +3,6 @@
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
   {{- end }}
 {{- end }}
+{{- if and hugo.IsProduction (ne .Params.analytics false) }}
+<script defer src="https://fw.canglang.me/script.js" data-website-id="d0d578e7-b000-47b6-b7c6-5742656c1db6"></script>
+{{- end }}
